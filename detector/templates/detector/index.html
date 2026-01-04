@@ -1,0 +1,138 @@
+{% extends 'detector/base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="hero-title animate__animated animate__fadeInDown">
+                    Detect Fake News with AI
+                </h1>
+                <p class="hero-subtitle animate__animated animate__fadeInUp animate__delay-1s">
+                    Verify Text, Images, Audio, and Video authenticity in seconds
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Analysis Card -->
+<div class="row justify-content-center mb-5">
+    <div class="col-lg-8">
+        <div class="form-glass animate__animated animate__fadeInUp animate__delay-2s">
+            
+            <!-- Navbar Tabs -->
+            <ul class="nav nav-pills nav-fill mb-4" id="checkTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="text-tab" data-bs-toggle="pill" data-bs-target="#text-pane" type="button" role="tab">
+                        <i class="fas fa-paragraph me-2"></i>Text
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="image-tab" data-bs-toggle="pill" data-bs-target="#image-pane" type="button" role="tab">
+                        <i class="fas fa-image me-2"></i>Image
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="audio-tab" data-bs-toggle="pill" data-bs-target="#audio-pane" type="button" role="tab">
+                        <i class="fas fa-microphone me-2"></i>Audio
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="video-tab" data-bs-toggle="pill" data-bs-target="#video-pane" type="button" role="tab">
+                        <i class="fas fa-video me-2"></i>Video
+                    </button>
+                </li>
+            </ul>
+
+            <form method="post" id="newsForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="tab-content" id="myTabContent">
+                    
+                    <!-- Text Tab -->
+                    <div class="tab-pane fade show active" id="text-pane" role="tabpanel">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-5 text-dark">
+                                <i class="fas fa-newspaper me-2"></i>News Content / URL
+                            </label>
+                            {{ form.news_text }}
+                        </div>
+                    </div>
+
+                    <!-- Image Tab -->
+                    <div class="tab-pane fade" id="image-pane" role="tabpanel">
+                        <div class="mb-4 text-center p-4 border rounded-3 bg-light">
+                            <i class="fas fa-camera fa-3x text-muted mb-3"></i>
+                            <h5>Upload Image Context</h5>
+                            <p class="small text-muted">Screenshots, News Clippings, Tweets</p>
+                            {{ form.image }}
+                        </div>
+                    </div>
+
+                    <!-- Audio Tab -->
+                    <div class="tab-pane fade" id="audio-pane" role="tabpanel">
+                        <div class="mb-4 text-center p-4 border rounded-3 bg-light">
+                            <i class="fas fa-headphones fa-3x text-muted mb-3"></i>
+                            <h5>Upload Audio Clip</h5>
+                            <p class="small text-muted">News Broadcasts, Radio, Voice Notes (MP3, WAV)</p>
+                            {{ form.audio }}
+                        </div>
+                    </div>
+
+                    <!-- Video Tab -->
+                    <div class="tab-pane fade" id="video-pane" role="tabpanel">
+                        <div class="mb-4 text-center p-4 border rounded-3 bg-light">
+                            <i class="fas fa-film fa-3x text-muted mb-3"></i>
+                            <h5>Upload Video News</h5>
+                            <p class="small text-muted">Narrated News or Slideshows (MP4)</p>
+                            {{ form.video }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mb-4 mt-3">
+                    <div class="form-check form-switch d-flex justify-content-center">
+                        {{ form.include_web_search }}
+                        <label class="form-check-label fw-bold text-dark ms-3"
+                            for="{{ form.include_web_search.id_for_label }}">
+                            Enable Deep Web Search Verification
+                        </label>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-glow btn-lg w-100">
+                        <i class="fas fa-search me-2"></i>Analyze Authenticity
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('newsForm');
+        
+        // Tab switching logic to clear hidden inputs (Optional, ensures clean data)
+        const tabs = document.querySelectorAll('button[data-bs-toggle="pill"]');
+        tabs.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (event) {
+                // You could clear other inputs here if you want strict exclusive mode
+                // For now, we allow mixed inputs but UI encourages one at a time.
+            });
+        });
+
+        // Form loading state
+        form.addEventListener('submit', function () {
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+            btn.disabled = true;
+            this.classList.add('animate__animated', 'animate__pulse');
+        });
+    });
+</script>
+{% endblock %}

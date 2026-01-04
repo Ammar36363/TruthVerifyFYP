@@ -1,0 +1,13 @@
+Django
+google-generativeai
+python-dotenv
+pillow
+easyocr
+torch
+torchvision
+torchaudio
+imageio-ffmpeg
+faster-whisper
+moviepy
+opencv-python
+requests
