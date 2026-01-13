@@ -1,138 +1,182 @@
 {% extends 'detector/base.html' %}
+{% load static %}
 
 {% block content %}
 <!-- Hero Section -->
-<div class="hero-section">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8 text-center">
-                <h1 class="hero-title animate__animated animate__fadeInDown">
-                    Detect Fake News with AI
-                </h1>
-                <p class="hero-subtitle animate__animated animate__fadeInUp animate__delay-1s">
-                    Verify Text, Images, Audio, and Video authenticity in seconds
-                </p>
+<section class="text-center py-5 animate__animated animate__fadeInDown">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="display-3 mb-4" style="font-weight: 800; letter-spacing: -1px;">
+                Verify the Truth with <span class="text-gradient">AI Power</span>
+            </h1>
+            <p class="lead text-secondary mb-5 px-lg-5">
+                Analyze text, images, audio, and videos to detect misinformation and verify authenticity using advanced
+                AI and real-time web analysis.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="#verify-section" class="btn btn-modern rounded-pill px-5 py-3">Start Verification</a>
+                <a href="#how-it-works" class="btn btn-outline-modern rounded-pill px-5 py-3">How It Works</a>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Main Analysis Card -->
-<div class="row justify-content-center mb-5">
+<!-- Main Verification Section -->
+<section id="verify-section" class="row justify-content-center py-4">
     <div class="col-lg-8">
-        <div class="form-glass animate__animated animate__fadeInUp animate__delay-2s">
-            
-            <!-- Navbar Tabs -->
-            <ul class="nav nav-pills nav-fill mb-4" id="checkTabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="text-tab" data-bs-toggle="pill" data-bs-target="#text-pane" type="button" role="tab">
-                        <i class="fas fa-paragraph me-2"></i>Text
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="image-tab" data-bs-toggle="pill" data-bs-target="#image-pane" type="button" role="tab">
-                        <i class="fas fa-image me-2"></i>Image
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="audio-tab" data-bs-toggle="pill" data-bs-target="#audio-pane" type="button" role="tab">
-                        <i class="fas fa-microphone me-2"></i>Audio
-                    </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="video-tab" data-bs-toggle="pill" data-bs-target="#video-pane" type="button" role="tab">
-                        <i class="fas fa-video me-2"></i>Video
-                    </button>
-                </li>
-            </ul>
+        <div class="card-trust p-4 p-md-5 animate__animated animate__fadeInUp animate__delay-1s">
 
-            <form method="post" id="newsForm" enctype="multipart/form-data">
+            <form method="post" id="verificationForm" enctype="multipart/form-data">
                 {% csrf_token %}
-                
-                <div class="tab-content" id="myTabContent">
-                    
-                    <!-- Text Tab -->
-                    <div class="tab-pane fade show active" id="text-pane" role="tabpanel">
-                        <div class="mb-4">
-                            <label class="form-label fw-bold fs-5 text-dark">
-                                <i class="fas fa-newspaper me-2"></i>News Content / URL
-                            </label>
-                            {{ form.news_text }}
+
+                <!-- Segmented Control for Input Type -->
+                <div class="d-flex justify-content-center mb-5">
+                    <div class="segmented-control">
+                        <input type="radio" name="input_type" id="type-text" value="text" checked
+                            onchange="toggleInput('text')">
+                        <label for="type-text"><i class="fas fa-paragraph"></i> Text</label>
+
+                        <input type="radio" name="input_type" id="type-image" value="image"
+                            onchange="toggleInput('image')">
+                        <label for="type-image"><i class="fas fa-image"></i> Image</label>
+
+                        <input type="radio" name="input_type" id="type-audio" value="audio"
+                            onchange="toggleInput('audio')">
+                        <label for="type-audio"><i class="fas fa-microphone"></i> Audio</label>
+
+                        <input type="radio" name="input_type" id="type-video" value="video"
+                            onchange="toggleInput('video')">
+                        <label for="type-video"><i class="fas fa-video"></i> Video</label>
+                    </div>
+                </div>
+
+                <!-- Input Areas -->
+                <div class="input-sections">
+
+                    <!-- Text Input -->
+                    <div id="section-text" class="input-section">
+                        <label class="form-label fw-bold text-primary mb-3">Paste News Content or URL</label>
+                        {{ form.news_text }}
+                        <div class="form-text mt-2"><i class="fas fa-info-circle me-1"></i> Paste the full text for
+                            better accuracy.</div>
+                    </div>
+
+                    <!-- Image Input -->
+                    <div id="section-image" class="input-section d-none">
+                        <div class="upload-zone"
+                            onclick="document.getElementById('{{ form.image.id_for_label }}').click()">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-accent mb-3"
+                                style="color: var(--accent-color)"></i>
+                            <h5 class="fw-bold">Drag & Drop Image</h5>
+                            <p class="text-secondary small">Supported formats: JPG, PNG, WEBP</p>
+                            <div class="d-none">
+                                {{ form.image }}
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Image Tab -->
-                    <div class="tab-pane fade" id="image-pane" role="tabpanel">
-                        <div class="mb-4 text-center p-4 border rounded-3 bg-light">
-                            <i class="fas fa-camera fa-3x text-muted mb-3"></i>
-                            <h5>Upload Image Context</h5>
-                            <p class="small text-muted">Screenshots, News Clippings, Tweets</p>
-                            {{ form.image }}
+                    <!-- Audio Input -->
+                    <div id="section-audio" class="input-section d-none">
+                        <div class="upload-zone"
+                            onclick="document.getElementById('{{ form.audio.id_for_label }}').click()">
+                            <i class="fas fa-headphones-alt fa-3x text-accent mb-3"
+                                style="color: var(--accent-color)"></i>
+                            <h5 class="fw-bold">Drag & Drop Audio</h5>
+                            <p class="text-secondary small">Supported formats: MP3, WAV</p>
+                            <div class="d-none">
+                                {{ form.audio }}
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Audio Tab -->
-                    <div class="tab-pane fade" id="audio-pane" role="tabpanel">
-                        <div class="mb-4 text-center p-4 border rounded-3 bg-light">
-                            <i class="fas fa-headphones fa-3x text-muted mb-3"></i>
-                            <h5>Upload Audio Clip</h5>
-                            <p class="small text-muted">News Broadcasts, Radio, Voice Notes (MP3, WAV)</p>
-                            {{ form.audio }}
-                        </div>
-                    </div>
-
-                    <!-- Video Tab -->
-                    <div class="tab-pane fade" id="video-pane" role="tabpanel">
-                        <div class="mb-4 text-center p-4 border rounded-3 bg-light">
-                            <i class="fas fa-film fa-3x text-muted mb-3"></i>
-                            <h5>Upload Video News</h5>
-                            <p class="small text-muted">Narrated News or Slideshows (MP4)</p>
-                            {{ form.video }}
+                    <!-- Video Input -->
+                    <div id="section-video" class="input-section d-none">
+                        <div class="upload-zone"
+                            onclick="document.getElementById('{{ form.video.id_for_label }}').click()">
+                            <i class="fas fa-film fa-3x text-accent mb-3" style="color: var(--accent-color)"></i>
+                            <h5 class="fw-bold">Drag & Drop Video</h5>
+                            <p class="text-secondary small">Supported formats: MP4</p>
+                            <div class="d-none">
+                                {{ form.video }}
+                            </div>
                         </div>
                     </div>
 
                 </div>
 
-                <div class="mb-4 mt-3">
-                    <div class="form-check form-switch d-flex justify-content-center">
+                <!-- Features / Web Search Toggle -->
+                <div class="mt-4 p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between">
+                    <div>
+                        <i class="fas fa-globe text-primary me-2"></i>
+                        <span class="fw-bold text-primary">Deep Web Search</span>
+                    </div>
+                    <div class="form-check form-switch">
                         {{ form.include_web_search }}
-                        <label class="form-check-label fw-bold text-dark ms-3"
-                            for="{{ form.include_web_search.id_for_label }}">
-                            Enable Deep Web Search Verification
-                        </label>
                     </div>
                 </div>
 
-                <div class="text-center">
-                    <button type="submit" class="btn btn-glow btn-lg w-100">
-                        <i class="fas fa-search me-2"></i>Analyze Authenticity
+                <!-- Submit Button -->
+                <div class="mt-5 text-center">
+                    <button type="submit" class="btn btn-modern w-100 py-3 mb-3">
+                        <i class="fas fa-search me-2"></i> Analyze Authenticity
                     </button>
+                    <p class="small text-muted">Analysis may take up to 30 seconds depending on complexity.</p>
                 </div>
+
             </form>
         </div>
     </div>
-</div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 mt-5">
+    <div class="text-center mb-5">
+        <h6 class="text-accent fw-bold text-uppercase letter-spacing-2" style="color: var(--accent-color)">Process</h6>
+        <h2 class="fw-bold">How TruthVerify Works</h2>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100 text-center hover-lift border">
+                <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-4"
+                    style="width: 80px; height: 80px;">
+                    <i class="fas fa-file-import fa-2x text-primary"></i>
+                </div>
+                <h4>1. Input Data</h4>
+                <p class="text-secondary">Paste text or upload media files. Our system accepts various authentic
+                    formats.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100 text-center hover-lift border">
+                <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-4"
+                    style="width: 80px; height: 80px;">
+                    <i class="fas fa-brain fa-2x text-primary"></i>
+                </div>
+                <h4>2. AI Analysis</h4>
+                <p class="text-secondary">Advanced LLMs analyze context, tone, and metadata to detect anomalies.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 bg-white rounded-4 shadow-sm h-100 text-center hover-lift border">
+                <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-4"
+                    style="width: 80px; height: 80px;">
+                    <i class="fas fa-check-circle fa-2x text-primary"></i>
+                </div>
+                <h4>3. Verification</h4>
+                <p class="text-secondary">Get a comprehensive report with a truth score and source citations.</p>
+            </div>
+        </div>
+    </div>
+</section>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('newsForm');
-        
-        // Tab switching logic to clear hidden inputs (Optional, ensures clean data)
-        const tabs = document.querySelectorAll('button[data-bs-toggle="pill"]');
-        tabs.forEach(tab => {
-            tab.addEventListener('shown.bs.tab', function (event) {
-                // You could clear other inputs here if you want strict exclusive mode
-                // For now, we allow mixed inputs but UI encourages one at a time.
-            });
-        });
+    function toggleInput(type) {
+        // Hide all sections
+        document.querySelectorAll('.input-section').forEach(el => el.classList.add('d-none'));
 
-        // Form loading state
-        form.addEventListener('submit', function () {
-            const btn = this.querySelector('button[type="submit"]');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
-            btn.disabled = true;
-            this.classList.add('animate__animated', 'animate__pulse');
-        });
-    });
+        // Show selected section
+        document.getElementById('section-' + type).classList.remove('d-none');
+    }
 </script>
 {% endblock %}

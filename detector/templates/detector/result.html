@@ -3,342 +3,178 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-10">
-        <!-- Back Button -->
-        <div class="mb-4 animate__animated animate__fadeInLeft">
-            <a href="{% url 'detector:index' %}" class="btn btn-glow">
-                <i class="fas fa-arrow-left me-2"></i>Check Another News
+        <!-- Breadcrumb / Back -->
+        <div class="mb-4">
+            <a href="{% url 'detector:index' %}" class="text-decoration-none text-secondary hover-lift d-inline-block">
+                <i class="fas fa-arrow-left me-2"></i>Back to Verification
             </a>
         </div>
 
-        <!-- Main Result Card -->
-        <div class="result-card animate__animated animate__fadeInUp">
-            <!-- Header -->
-            <div class="p-4" style="background: var(--primary-gradient);">
-                <div class="row align-items-center">
-                    <div class="col-md-8">
-                        <h2 class="text-white mb-0">
-                            <i class="fas fa-chart-bar me-2"></i>Analysis Result
-                        </h2>
+        <!-- Main Analysis Card -->
+        <div class="card-trust overflow-hidden animate__animated animate__fadeInUp">
+
+            <!-- Result Header -->
+            <div class="p-5 text-center
+                {% if result.analysis.is_fake == True %}bg-soft-danger{% elif result.analysis.is_fake == False %}bg-soft-success{% else %}bg-soft-warning{% endif %}"
+                style="background: {% if result.analysis.is_fake == True %}#fee2e2{% elif result.analysis.is_fake == False %}#d1fae5{% else %}#fef3c7{% endif %};">
+
+                <span
+                    class="result-badge mb-3 d-inline-block
+                    {% if result.analysis.is_fake == True %}badge-fake{% elif result.analysis.is_fake == False %}badge-real{% else %}badge-uncertain{% endif %}">
+                    VERDICT
+                </span>
+
+                <h1 class="mb-2"
+                    style="color: {% if result.analysis.is_fake == True %}var(--status-fake){% elif result.analysis.is_fake == False %}var(--status-real){% else %}var(--status-misleading){% endif %}">
+                    {% if result.analysis.is_fake == True %}
+                    Likely Fake / Misleading
+                    {% elif result.analysis.is_fake == False %}
+                    Likely Authentic
+                    {% else %}
+                    Uncertain Content
+                    {% endif %}
+                </h1>
+
+                <!-- Sleek Performance Meter -->
+                <div class="meter-container mt-4">
+                    <svg class="meter-svg" viewBox="0 0 260 140">
+                        <defs>
+                            <linearGradient id="sleekGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#FF3B30;stop-opacity:1" /> <!-- Red -->
+                                <stop offset="50%" style="stop-color:#FFCC00;stop-opacity:1" /> <!-- Yellow -->
+                                <stop offset="100%" style="stop-color:#34C759;stop-opacity:1" /> <!-- Green -->
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Grid Lines / Ticks Background -->
+                        <path class="meter-bg-arc" d="M 30 130 A 100 100 0 0 1 230 130" />
+
+                        <!-- Ticks -->
+                        <line x1="30" y1="130" x2="20" y2="130" class="meter-tick" /> <!-- 0% -->
+                        <line x1="130" y1="30" x2="130" y2="20" class="meter-tick" /> <!-- 50% -->
+                        <line x1="230" y1="130" x2="240" y2="130" class="meter-tick" /> <!-- 100% -->
+
+                        <!-- Active Arc (Gradient) -->
+                        <path class="meter-active-arc" d="M 30 130 A 100 100 0 0 1 230 130" stroke="url(#sleekGradient)"
+                            stroke-dasharray="314" stroke-dashoffset="0" />
+
+                        <!-- Needle (CSS Calc Rotation - No Django Math Tags) -->
+                        <g class="meter-needle"
+                            style="transform: rotate(calc( ( {{ result.analysis.confidence_score|default:0 }} / 100 * 180deg ) - 90deg ));">
+                            <path class="meter-needle-path" d="M 126 130 L 130 35 L 134 130 Z" />
+                            <circle cx="130" cy="130" r="6" class="meter-needle-center" />
+                        </g>
+                    </svg>
+
+                    <div class="meter-labels">
+                        <span class="meter-label-text label-poor">Poor</span>
+                        <span class="meter-label-text label-fair">Fair</span>
+                        <span class="meter-label-text label-excellent">Excellent</span>
                     </div>
-                    <div class="col-md-4 text-end">
-                        <div class="confidence-ring mx-auto">
-                            <div class="confidence-score">
-                                {% widthratio result.analysis.confidence_score 1 100 %}%
-                            </div>
-                        </div>
+
+                    <div class="meter-score-text">
+                        {{ result.analysis.confidence_score|default:0|floatformat:0 }}<span
+                            style="font-size: 1.5rem; opacity: 0.8">%</span>
                     </div>
-                </div>
-            </div>
 
-            <div class="p-4">
-                <!-- News Preview -->
-                <div class="mb-4">
-                    <h5 class="fw-bold mb-3 text-dark">
-                        <i class="fas fa-newspaper me-2"></i>News Content Preview
-                    </h5>
-                    <div class="p-3 bg-light rounded border">
-                        <div class="d-flex align-items-start">
-                            <i class="fas fa-quote-left text-muted me-2 mt-1"></i>
-                            <div class="flex-grow-1">
-                                <p class="mb-2 text-dark text-clamped" id="previewText">{{ result.news_preview }}</p>
-                                <button class="btn btn-sm btn-link p-0 text-decoration-none" id="togglePreviewBtn"
-                                    onclick="togglePreview()">
-                                    Read More
-                                </button>
+                    <!-- Status Badge Logic -->
+                    <div class="status-badge" style="
+                        color: {% if result.analysis.confidence_score < 33 %}#FF3B30{% elif result.analysis.confidence_score < 66 %}#FFCC00{% else %}#34C759{% endif %};
+                        border-color: currentColor;
+                        box-shadow: 0 0 15px currentColor;">
+                        {% if result.analysis.confidence_score < 33 %} NEEDS IMPROVEMENT {% elif
+                            result.analysis.confidence_score < 66 %} ACCEPTABLE {% else %} VERIFICATION SCORE {% endif
+                            %} </div>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+
+                        <!-- Content Preview -->
+                        <div class="mb-5">
+                            <h5 class="fw-bold mb-3 text-primary">Analyzed Content</h5>
+                            <div class="p-4 rounded-3 border bg-light">
+                                <p class="mb-0 text-secondary fst-italic">"{{ result.news_preview }}"</p>
                             </div>
-                        </div>
 
-                        <style>
-                            .text-clamped {
-                                display: -webkit-box;
-                                -webkit-line-clamp: 3;
-                                -webkit-box-orient: vertical;
-                                overflow: hidden;
-                            }
-                        </style>
-
-                        <script>
-                            function togglePreview() {
-                                const text = document.getElementById('previewText');
-                                const btn = document.getElementById('togglePreviewBtn');
-
-                                if (text.classList.contains('text-clamped')) {
-                                    text.classList.remove('text-clamped');
-                                    btn.innerText = 'Read Less';
-                                } else {
-                                    text.classList.add('text-clamped');
-                                    btn.innerText = 'Read More';
-                                }
-                            }
-
-                            // Hide button if text is short
-                            document.addEventListener('DOMContentLoaded', function () {
-                                const text = document.getElementById('previewText');
-                                const btn = document.getElementById('togglePreviewBtn');
-                                // Check if text overflows (rough estimate or real check)
-                                if (text.scrollHeight <= text.clientHeight + 2) {
-                                    // +2 for potential border/rendering diffs
-                                    btn.style.display = 'none';
-                                }
-                            });
-                        </script>
-
-                        <!-- Smart Queries Section -->
-                        {% if result.analysis.smart_queries %}
-                        <div class="mt-3 pt-3 border-top">
-                            <div class="bg-white border rounded p-3">
-                                <h6 class="text-primary fw-bold mb-2">
-                                    <i class="fas fa-brain me-2"></i>AI-Generated Search Queries used for Verification:
-                                </h6>
-                                <ol class="mb-0 ps-3">
+                            {% if result.analysis.smart_queries %}
+                            <div class="mt-3">
+                                <p class="small text-muted mb-1"><i class="fas fa-search me-1"></i> Checked against:</p>
+                                <div class="d-flex flex-wrap gap-2">
                                     {% for query in result.analysis.smart_queries %}
-                                    <li class="mb-1 text-dark" style="font-weight: 500;">{{ query }}</li>
+                                    <span class="badge bg-white text-secondary border fw-normal">{{ query }}</span>
                                     {% endfor %}
-                                </ol>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row g-4">
+                            <!-- Key Reasons -->
+                            <div class="col-md-6">
+                                <div class="h-100 p-4 rounded-4 border bg-white">
+                                    <h5 class="fw-bold mb-3 text-primary"><i class="fas fa-list-ul me-2"></i>Key
+                                        Indicators
+                                    </h5>
+                                    <ul class="list-unstyled">
+                                        {% for reason in result.analysis.reasons %}
+                                        <li class="mb-3 d-flex align-items-start">
+                                            <i class="fas fa-check-circle text-accent mt-1 me-3"
+                                                style="color: var(--accent-color)"></i>
+                                            <span class="text-secondary">{{ reason }}</span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Recommendations -->
+                            <div class="col-md-6">
+                                <div class="h-100 p-4 rounded-4 border bg-white">
+                                    <h5 class="fw-bold mb-3 text-primary"><i class="fas fa-lightbulb me-2"></i>Analysis
+                                        Summary
+                                    </h5>
+                                    <p class="text-secondary">{{ result.analysis.fact_check_notes }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sources Section -->
+                        {% if result.sources_checked %}
+                        <div class="mt-5">
+                            <h5 class="fw-bold mb-4 text-primary"><i class="fas fa-globe me-2"></i>Verified Sources</h5>
+                            <div class="row g-3">
+                                {% for source in result.sources_checked %}
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded-3 bg-white h-100 position-relative hover-lift">
+                                        <h6 class="fw-bold text-dark mb-1">{{ source.title }}</h6>
+                                        <p class="small text-muted mb-2 text-truncate">{{ source.snippet }}</p>
+                                        <a href="{{ source.url }}" target="_blank"
+                                            class="stretched-link text-decoration-none small fw-bold text-accent">
+                                            Visit Source <i class="fas fa-external-link-alt ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                {% endfor %}
                             </div>
                         </div>
                         {% endif %}
-                    </div>
-                </div>
 
-                <!-- Result Status -->
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div
-                            class="p-4 rounded text-white text-center {% if result.analysis.is_fake == True %}bg-danger{% elif result.analysis.is_fake == False %}bg-success{% else %}bg-warning{% endif %}">
-                            <h3 class="mb-3">
-                                {% if result.analysis.is_fake == True %}
-                                <i class="fas fa-times-circle me-2"></i>Likely Fake News
-                                {% elif result.analysis.is_fake == False %}
-                                <i class="fas fa-check-circle me-2"></i>Likely Real News
-                                {% else %}
-                                <i class="fas fa-exclamation-triangle me-2"></i>Uncertain - Manual Verification
-                                Recommended
-                                {% endif %}
-                            </h3>
-                            <p class="mb-0 opacity-90">Confidence Score: {% widthratio result.analysis.confidence_score 1 100 %}%</p>
-                        </div>
                     </div>
-                </div>
 
-                <!-- Analysis Details -->
-                <div class="row">
-                    <!-- Reasons -->
-                    <div class="col-md-6 mb-4">
-                        <div class="card h-100 border-0 shadow-sm">
-                            <div class="card-header bg-danger text-white">
-                                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Analysis Reasons</h5>
-                            </div>
-                            <div class="card-body">
-                                <ul class="list-group list-group-flush">
-                                    {% for reason in result.analysis.reasons %}
-                                    <li class="list-group-item d-flex align-items-start">
-                                        <i class="fas fa-circle text-danger me-2 mt-1" style="font-size: 0.5rem;"></i>
-                                        <span>{{ reason }}</span>
-                                    </li>
-                                    {% empty %}
-                                    <li class="list-group-item text-muted">No specific reasons provided</li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
+                    <!-- Share Actions -->
+                    <div class="p-4 bg-light border-top text-center">
+                        <p class="text-muted small mb-3">Share this verification result</p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <button class="btn btn-white border rounded-circle" style="width: 40px; height: 40px;"><i
+                                    class="fab fa-twitter text-primary"></i></button>
+                            <button class="btn btn-white border rounded-circle" style="width: 40px; height: 40px;"><i
+                                    class="fab fa-facebook text-primary"></i></button>
+                            <button class="btn btn-white border rounded-circle" style="width: 40px; height: 40px;"><i
+                                    class="fas fa-link text-primary"></i></button>
                         </div>
                     </div>
 
-                    <!-- Recommendations -->
-                    <div class="col-md-6 mb-4">
-                        <div class="card h-100 border-0 shadow-sm">
-                            <div class="card-header bg-success text-white">
-                                <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Recommendations</h5>
-                            </div>
-                            <div class="card-body">
-                                <ul class="list-group list-group-flush">
-                                    {% for recommendation in result.analysis.recommendations %}
-                                    <li class="list-group-item d-flex align-items-start">
-                                        <i class="fas fa-check-circle text-success me-2 mt-1"></i>
-                                        <span>{{ recommendation }}</span>
-                                    </li>
-                                    {% empty %}
-                                    <li class="list-group-item text-muted">Verify with multiple reliable sources</li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Detailed Analysis -->
-                {% if result.analysis.fact_check_notes %}
-                <div class="card mb-4 border-0 shadow-sm">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0"><i class="fas fa-search me-2"></i>Detailed Analysis</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="d-flex align-items-start">
-                            <i class="fas fa-robot text-primary me-3 mt-1"></i>
-                            <p class="mb-0">{{ result.analysis.fact_check_notes }}</p>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- Sources Checked -->
-                {% if result.sources_checked %}
-                <div class="card mb-4 border-0 shadow-sm">
-                    <div class="card-header bg-info text-white">
-                        <h5 class="mb-0"><i class="fas fa-globe me-2"></i>Sources Checked</h5>
-                    </div>
-                    <div class="card-body">
-                        {% for source in result.sources_checked %}
-                        <div class="border-bottom pb-3 mb-3">
-                            <h6 class="fw-bold">
-                                <i class="fas fa-link me-2"></i>{{ source.title }}
-                            </h6>
-                            <p class="text-muted mb-2">{{ source.snippet }}</p>
-                            <a href="{{ source.url }}" target="_blank" class="btn btn-sm btn-outline-info">
-                                <i class="fas fa-external-link-alt me-1"></i>Visit Source
-                            </a>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-
-                <!-- Extracted Content Section -->
-                <div class="card mb-4 border-0 shadow-sm">
-                    <div class="card-header bg-secondary text-white" role="button" data-bs-toggle="collapse"
-                        data-bs-target="#extractedContentCollapse" aria-expanded="false"
-                        aria-controls="extractedContentCollapse">
-                        <h5 class="mb-0">
-                            <i class="fas fa-file-alt me-2"></i>Raw Extracted Content
-                            <i class="fas fa-chevron-down float-end mt-1"></i>
-                        </h5>
-                    </div>
-                    <div class="collapse" id="extractedContentCollapse">
-                        <div class="card-body bg-light">
-                            <p class="text-muted small mb-2">
-                                This is the raw text extracted from your inputs (Text, Image, Audio, Video). The AI uses
-                                this for analysis.
-                            </p>
-                            <div class="p-0 bg-white rounded">
-                                <textarea readonly class="form-control bg-light" rows="10" style="
-                                    font-family: inherit;
-                                    resize: vertical; 
-                                    white-space: pre-wrap;
-                                    font-size: 1rem;
-                                    cursor: text;
-                                    color: #333;
-                                ">{{ result.full_text }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Share Section -->
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-warning text-dark">
-                        <h5 class="mb-0"><i class="fas fa-share-alt me-2"></i>Share This Analysis</h5>
-                    </div>
-                    <div class="card-body text-center">
-                        <p class="mb-3 text-muted">Help others verify this information by sharing the analysis</p>
-                        <div class="share-buttons">
-                            <button class="btn btn-outline-primary share-btn me-2" onclick="copyToClipboard()">
-                                <i class="fas fa-copy me-2"></i>Copy Link
-                            </button>
-                            <a href="whatsapp://send?text=Check this news analysis: {{ request.build_absolute_uri }}"
-                                class="btn btn-outline-success share-btn me-2">
-                                <i class="fab fa-whatsapp me-2"></i>WhatsApp
-                            </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
-                                target="_blank" class="btn btn-outline-primary share-btn me-2">
-                                <i class="fab fa-facebook me-2"></i>Facebook
-                            </a>
-                            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text=Check this news analysis"
-                                target="_blank" class="btn btn-outline-info share-btn">
-                                <i class="fab fa-twitter me-2"></i>Twitter
-                            </a>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Add animations to result cards
-        const cards = document.querySelectorAll('.card');
-        cards.forEach((card, index) => {
-            card.style.animationDelay = `${index * 0.2}s`;
-            card.classList.add('animate__animated', 'animate__fadeInUp');
-        });
-
-        // Animate confidence ring
-        const confidenceRing = document.querySelector('.confidence-ring');
-        const confidenceScore = {{ result.analysis.confidence_score|default: 0
-    }};
-    if (confidenceRing) {
-        const percentage = confidenceScore * 100;
-        confidenceRing.style.background = `conic-gradient(#4facfe 0%, #00f2fe ${percentage}%, #e9ecef ${percentage}% 100%)`;
-    }
-
-    // Add pulse animation to the main result status
-    const resultStatus = document.querySelector('.rounded.text-white.text-center');
-    if (resultStatus) {
-        resultStatus.classList.add('animate__animated', 'animate__pulse');
-    }
-    });
-
-    // Copy to clipboard function
-    function copyToClipboard() {
-        const url = "{{ request.build_absolute_uri }}";
-        navigator.clipboard.writeText(url).then(function () {
-            const btn = event.target;
-            const originalText = btn.innerHTML;
-            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-            btn.classList.remove('btn-outline-primary');
-            btn.classList.add('btn-success');
-
-            setTimeout(() => {
-                btn.innerHTML = originalText;
-                btn.classList.remove('btn-success');
-                btn.classList.add('btn-outline-primary');
-            }, 2000);
-        });
-    }
-</script>
-{% endblock %}
-
-<!-- Web Search Results Section -->
-{% if result.sources_checked %}
-<div class="card mb-4 border-0 shadow-sm">
-    <div class="card-header bg-info text-white">
-        <h5 class="mb-0">
-            <i class="fas fa-search me-2"></i>Web Search Results
-            <span class="badge bg-light text-dark ms-2">{{ result.sources_checked|length }} sources checked</span>
-        </h5>
-    </div>
-    <div class="card-body">
-        {% for source in result.sources_checked %}
-        <div class="border-bottom pb-3 mb-3 {% if forloop.last %}border-0 mb-0{% endif %}">
-            <div class="d-flex justify-content-between align-items-start">
-                <div class="flex-grow-1">
-                    <h6 class="fw-bold text-primary mb-1">
-                        <i class="fas fa-link me-2"></i>{{ source.title }}
-                    </h6>
-                    {% if source.source %}
-                    <small class="text-muted mb-2 d-block">
-                        <i class="fas fa-globe me-1"></i>Source: {{ source.source }}
-                    </small>
-                    {% endif %}
-                    <p class="text-muted mb-2">{{ source.snippet }}</p>
-                </div>
-            </div>
-            <a href="{{ source.url }}" target="_blank" class="btn btn-sm btn-outline-info">
-                <i class="fas fa-external-link-alt me-1"></i>Visit Source
-            </a>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-{% endif %}
+        {% endblock %}

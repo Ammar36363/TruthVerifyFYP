@@ -1,3 +1,11 @@
+import os
+import warnings
+import logging
+
+# Suppress noisy logging from Google/GRPC libraries
+os.environ["GRPC_VERBOSITY"] = "ERROR" 
+os.environ["GLOG_minloglevel"] = "2" # 0=INFO, 1=WARNING, 2=ERROR
+
 import google.generativeai as genai
 import json
 from .search import is_fact_check_source
